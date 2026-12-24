@@ -9,10 +9,10 @@ st.markdown(
     """
     <style>
     .main-title {text-align:center; color:#185ABD; margin-bottom:.2rem;}
-    .subtitle {text-align:center; color:#555; margin-bottom:1.5rem;}
-    .safe {padding:1rem; border-radius:.8rem; background:#E8F5E9; border-left:6px solid #2E7D32;}
-    .warn {padding:1rem; border-radius:.8rem; background:#FFF8E1; border-left:6px solid #F9A825;}
-    .danger {padding:1rem; border-radius:.8rem; background:#FFEBEE; border-left:6px solid #C62828;}
+    .subtitle {text-align:center; opacity:.85; margin-bottom:1.5rem;}
+    .safe {color:#17212b; padding:1rem; border-radius:.8rem; background:#E8F5E9; border-left:6px solid #2E7D32;}
+    .warn {color:#17212b; padding:1rem; border-radius:.8rem; background:#FFF8E1; border-left:6px solid #F9A825;}
+    .danger {color:#17212b; padding:1rem; border-radius:.8rem; background:#FFEBEE; border-left:6px solid #C62828;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -36,10 +36,22 @@ examples = {
     "Аккаунтты бұғаттау": "Аккаунтыңыз 10 минуттан кейін бұғатталады. SMS-кодты дереу жіберіңіз.",
     "Қалыпты хабарлама": "Ертең информатика сабағы сағат 10:00-де басталады.",
 }
-choice = st.selectbox("Дайын мысал", list(examples))
+examples["Орысша хабарлама"] = "Срочно сообщите код из СМС, иначе ваша карта будет заблокирована!"
+examples["Қауіпсіздік ескертуі"] = "SMS кодын ешкімге жібермеңіз!"
+
+
+def select_example():
+    st.session_state.message = examples[st.session_state.example]
+
+
+st.selectbox("Дайын мысал", list(examples), key="example", on_change=select_example)
+st.info("Нақты SMS-кодты, құпиясөзді, аты-жөнді, телефон мен карта нөмірлерін өшіріңіз. "
+        "Онлайн нұсқада мәтін серверде өңделеді. Ойдан шығарылған мысалдарды қолданыңыз.")
+
 message = st.text_area(
     "Тексерілетін хабарлама",
-    value=examples[choice],
+    key="message",
+    max_chars=5000,
     height=150,
     placeholder="Хабарлама мәтінін осында енгізіңіз...",
 )
@@ -54,6 +66,7 @@ if st.button("🔍 Хабарламаны талдау", type="primary", use_con
             "Күмәнді": "warn",
             "Қауіпсіз болуы мүмкін": "safe",
         }[result.level]
+        st.caption("Ұпай — ережелер бойынша есептелген көрсеткіш. Ол пайызды білдірмейді.")
         st.markdown(
             f'<div class="{css_class}"><h3>Нәтиже: {result.level}</h3>'
             f'<p>Қауіп ұпайы: <strong>{result.score}</strong></p></div>',
